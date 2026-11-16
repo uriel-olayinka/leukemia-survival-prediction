@@ -37,6 +37,6 @@ Open the `.Rproj` file in RStudio, install the packages (`install.packages(c("ti
 - Only the 1,541 children with a recorded survival outcome are kept (1,287 living, 254 deceased). Children from the XENOGRAFT group who have outcomes are kept, because they are real patients with clinical data.
 - The two spellings "B-Precursor" and "B Cell ALL" are merged into B. They appeared in different cohorts and mean the same thing.
 - "Unknown" in race, ethnicity, and BCR-ABL1 is kept as its own category, not treated as missing. A stray "." in CNS status was turned into a blank.
-- Day 43 blasts, mutation count, and the genomic and other columns we are not using are not in the clean file.
+- Day 43 blasts (96% blank among the kept children) and mutation count (91% blank) are dropped because they are mostly empty. Day 15 blasts (42% blank) and the genomic and other columns are not part of the planned analysis and are not in the clean file.
 - Complete-case: 1,492 children have all 11 features filled in. The 49 left out are more often deceased (30.6% vs 16.0%), so complete-case results may be slightly optimistic.
 - Imputation uses only the 11 features (not the outcome) and learns from the training children of each fold, so test children never influence how blanks are filled.
