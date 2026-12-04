@@ -36,7 +36,7 @@ Never use these as inputs: `outcome`, `deceased`, `os_days`, `time_to_event_days
 
 ## 5. Two versions of the data
 
-- **Version A (complete cases):** only the 1,492 children with no blanks in the 11 columns. Use `filter(complete_case)`. Baseline, response, and combined all use the same children, so comparing them is fair.
+- **Version A (complete cases):** only the 1,489 children with no blanks in the 11 columns. Use `filter(complete_case)`. Baseline, response, and combined all use the same children, so comparing them is fair.
 - **Version B (blanks filled in):** all 1,541 children, in `patients_imputed.rds`. Blanks were filled with best guesses, done carefully so that test children never influence the guesses.
 
 Run each model on both versions.

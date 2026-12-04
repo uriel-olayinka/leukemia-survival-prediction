@@ -32,15 +32,22 @@ clean <- patients |>
     time_to_event_days = `Time To Event (days)`,
     age = `Diagnosis Age`,
     sex = Sex,
-    race = `Race Category`,
+    race = case_when(
+      `Race Category` %in% c("American Indian or Alaska Native", "Native Hawaiian or other Pacific Islander") ~ "Other",
+      TRUE ~ `Race Category`
+    ),
     ethnicity = `Ethnicity Category`,
     wbc = WBC,
     cell_origin = case_when(
       `Cell of tumor origin` %in% c("B Cell ALL", "B-Precursor") ~ "B",
       `Cell of tumor origin` == "T Cell ALL" ~ "T"
     ),
-    cns_status = na_if(`CNS Status`, "."),
-    bcr_abl1 = `BCR ABL1 Status`,
+    cns_status = case_when(
+      `CNS Status` == "CNS 1" ~ "CNS 1",
+      `CNS Status` %in% c("CNS 2", "CNS 2a", "CNS 2b", "CNS 2c") ~ "CNS 2",
+      `CNS Status` %in% c("CNS 3", "CNS 3a", "CNS 3b", "CNS 3c") ~ "CNS 3"
+    ),
+    bcr_abl1 = na_if(`BCR ABL1 Status`, "Unknown"),
     blasts_day8 = `Bone Marrow Blasts Day 8`,
     blasts_day29 = `Bone Marrow Blasts Day 29`,
     mrd_day29 = `MRD Percentage Day 29`
