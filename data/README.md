@@ -28,7 +28,7 @@ Open the `.Rproj` file in RStudio, install the packages (`install.packages(c("ti
 
 - Load the data with `readRDS(here("data", "clean", "patients_clean.rds"))` and join the folds with `left_join(folds, by = "patient_id")`.
 - Feature lists are in `scripts/feature_sets.R`: `baseline_vars`, `response_vars`, `combined_vars`. Use `forbidden_vars` to check that no outcome, survival time, ID, or bookkeeping column is used as a predictor.
-- For complete-case models, use `filter(complete_case)` (1,492 children) so all three feature sets see the same children.
+- For complete-case models, use `filter(complete_case)` (1,489 children) so all three feature sets see the same children.
 - `os_days` with `deceased` is the survival time and outcome. `time_to_event_days` is the time to the first setback (such as a relapse), not the survival time.
 
 ## Cleaning decisions
@@ -36,7 +36,7 @@ Open the `.Rproj` file in RStudio, install the packages (`install.packages(c("ti
 - The raw file has one row per tumor sample (1,978 rows for 1,551 children). We checked that no child's rows disagree, then kept one row per child.
 - Only the 1,541 children with a recorded survival outcome are kept (1,287 living, 254 deceased). Children from the XENOGRAFT group who have outcomes are kept, because they are real patients with clinical data.
 - The two spellings "B-Precursor" and "B Cell ALL" are merged into B. They appeared in different cohorts and mean the same thing.
-- "Unknown" in race, ethnicity, and BCR-ABL1 is kept as its own category, not treated as missing. A stray "." in CNS status was turned into a blank.
+- "Unknown" in race (200 children) and ethnicity (77) is kept as its own category, not treated as missing. Small groups were combined to avoid unstable predictions: American Indian or Alaska Native and Native Hawaiian or Pacific Islander (4 + 7 children) became "Other", CNS status sub-types were combined into CNS 1, CNS 2, and CNS 3, and the 3 children with Unknown BCR-ABL1 are treated as missing. A stray "." in CNS status was turned into a blank.
 - Day 43 blasts (96% blank among the kept children) and mutation count (91% blank) are dropped because they are mostly empty. Day 15 blasts (42% blank) and the genomic and other columns are not part of the planned analysis and are not in the clean file.
-- Complete-case: 1,492 children have all 11 features filled in. The 49 left out are more often deceased (30.6% vs 16.0%), so complete-case results may be slightly optimistic.
+- Complete-case: 1,489 children have all 11 features filled in. The 49 left out are more often deceased (30.6% vs 16.0%), so complete-case results may be slightly optimistic.
 - Imputation uses only the 11 features (not the outcome) and learns from the training children of each fold, so test children never influence how blanks are filled.
