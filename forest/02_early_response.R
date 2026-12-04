@@ -33,11 +33,15 @@ for (i in 1:5) {
   rf_model <- ranger(
     response_formula,
     data = train_data,
-    num.trees = 500,
-    mtry = 2,
-    min.node.size = 5,
-    importance = "permutation",
+    num.trees = 500, 
+    mtry = 2, # number of predictors
+    min.node.size = 5, # node size smaller nodes catch more detailed trends.
+    importance = "permutation", 
     probability = TRUE,
+    class.weights = c(
+      Living = 1,
+      Deceased = 5.24 
+    )
   )
   
   models[[i]] <- rf_model
@@ -46,6 +50,8 @@ for (i in 1:5) {
     rf_model,
     data = val_data
   )$predictions
+  
+  
 
   death_probabilities <- predictions[[i]][, "Deceased"]
   
@@ -111,27 +117,58 @@ all_death_probabilities <- unlist(
 # across 5 folds, return actual deceased status
 all_actual <- as.character(unlist(ground_truth_status))
 
-# roc calculation
-roc_result <- roc(
-  response = all_actual,
-  predictor = all_death_probabilities,
-  levels = c("Living", "Deceased"),
-  direction = "<"
+early_results <- list(
+  actual = all_actual,
+  probabilities = all_death_probabilities
 )
 
-auc(roc_result)
-## ROC-AUC score is 0.6306
-## ROC-AUC is independent from threshold 0.3 because it depends on probabilities
-
-windows(width=8, height=6)
-
-# plotting ROC-AUC
-plot(
-  roc_result,
-  main = "Early Response Variables Random Forest ROC Curve",
-  col = "blue",
-  lwd = 2
-)
+# thresholds <- seq(0.1, 0.9, by = 0.1)
+# thresholds_res <- lapply(thresholds, function(threshold) {
+#   
+#   predicted_status <- ifelse(
+#     all_death_probabilities < threshold,
+#     "Living",
+#     "Deceased"
+#   )
+#   
+#   tp <- sum(predicted_status == "Deceased" & all_actual == "Deceased")
+#   fp <- sum(predicted_status == "Deceased" & all_actual == "Living")
+#   fn <- sum(predicted_status == "Living" & all_actual == "Deceased")
+#   tn <- sum(predicted_status == "Living" & all_actual == "Living")
+#   
+#   data.frame(
+#     threshold = threshold,
+#     precision = tp / (tp + fp),
+#     recall = tp / (fn + tp),
+#     specificity = tn / (tn + fp)
+#   )
+# })
+# 
+# 
+# thresholds_table <- dplyr::bind_rows(thresholds_res)
+# View(thresholds_table)
+# 
+# # roc calculation
+# roc_result <- roc(
+#   response = all_actual,
+#   predictor = all_death_probabilities,
+#   levels = c("Living", "Deceased"),
+#   direction = "<"
+# )
+# 
+# auc(roc_result)
+# ## ROC-AUC score is 0.6306
+# ## ROC-AUC is independent from threshold 0.3 because it depends on probabilities
+# 
+# windows(width=8, height=6)
+# 
+# # plotting ROC-AUC
+# plot(
+#   roc_result,
+#   main = "Early Response Variables Random Forest ROC Curve",
+#   col = "blue",
+#   lwd = 2
+# )
 
 
 
