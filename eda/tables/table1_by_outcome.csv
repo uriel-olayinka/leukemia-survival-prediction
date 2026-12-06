@@ -1,0 +1,26 @@
+set,variable,level,Living,Deceased
+Baseline,age,median [IQR],"7.0 [4.0, 13.0]","12.0 [6.0, 15.0]"
+Baseline,sex,Female,532 (41.3%),107 (42.1%)
+Baseline,sex,Male,755 (58.7%),147 (57.9%)
+Baseline,race,Asian,60 (4.7%),7 (2.8%)
+Baseline,race,Black or African American,87 (6.8%),22 (8.7%)
+Baseline,race,Other,8 (0.6%),3 (1.2%)
+Baseline,race,Unknown,167 (13.0%),33 (13.0%)
+Baseline,race,White,965 (75.0%),189 (74.4%)
+Baseline,ethnicity,Hispanic or Latino,294 (22.8%),76 (29.9%)
+Baseline,ethnicity,Not Hispanic or Latino,933 (72.5%),161 (63.4%)
+Baseline,ethnicity,Unknown,60 (4.7%),17 (6.7%)
+Baseline,wbc,median [IQR],"32.5 [9.1, 91.5]","40.2 [9.9, 143.0]"
+Baseline,cell_origin,B,1037 (80.6%),239 (94.1%)
+Baseline,cell_origin,T,250 (19.4%),14 (5.5%)
+Baseline,cell_origin,(missing),NA,1 (0.4%)
+Baseline,cns_status,(missing),1 (0.1%),1 (0.4%)
+Baseline,cns_status,CNS 1,1063 (82.6%),188 (74.0%)
+Baseline,cns_status,CNS 2,185 (14.4%),57 (22.4%)
+Baseline,cns_status,CNS 3,38 (3.0%),8 (3.1%)
+Baseline,bcr_abl1,(missing),1 (0.1%),3 (1.2%)
+Baseline,bcr_abl1,Negative,1257 (97.7%),232 (91.3%)
+Baseline,bcr_abl1,Positive,29 (2.3%),19 (7.5%)
+Early response,blasts_day8,median [IQR],"7.0 [1.0, 30.0]","17.5 [3.0, 58.0]"
+Early response,blasts_day29,median [IQR],"0.0 [0.0, 1.0]","0.0 [0.0, 2.0]"
+Early response,mrd_day29,median [IQR],"0.0 [0.0, 0.0]","0.0 [0.0, 0.5]"
