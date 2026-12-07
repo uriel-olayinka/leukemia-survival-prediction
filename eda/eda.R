@@ -147,7 +147,7 @@ plot_nonzero <- function(v) {
   ggplot(d, aes(outcome, .data[[v]], fill = outcome)) +
     geom_boxplot(alpha = .4, outlier.shape = NA, show.legend = FALSE) +
     geom_jitter(width = .15, alpha = .25, size = .8, show.legend = FALSE) +
-    scale_y_log10() +
+    scale_y_log10(labels = scales::label_number(drop0trailing = TRUE)) +
     labs(x = NULL, y = paste0(lab(v), " (log scale)"),
          title = paste0(lab(v), ": children with value > 0"),
          caption = paste0(n_zero, " children with value = 0 are not shown."))
