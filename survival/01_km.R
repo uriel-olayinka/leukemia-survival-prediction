@@ -74,8 +74,12 @@ lab_df <- tibble(group = sub("mrd_level=", "", as.character(s5$strata)),
 
 # Legend text with group sizes
 n_tbl <- table(surv_data$mrd_level)
-leg <- paste0(names(n_tbl), " (n = ", prettyNum(as.integer(n_tbl), big.mark = ","), ")")
-cols  <- c("#2166AC", "#67A9CF", "#EF8A62", "#B2182B")
+leg_text <- c("Very low: under 0.01%",
+              "Low: 0.01% to under 0.1%",
+              "Moderate: 0.1% to under 1%",
+              "High: 1% or more")
+leg  <- paste0(leg_text, " (n = ", prettyNum(as.integer(n_tbl), big.mark = ","), ")")
+cols <- c("#2166AC", "#67A9CF", "#EF8A62", "#B2182B")
 names(cols) <- lvls
 
 # 4. The figure
@@ -83,18 +87,24 @@ km_plot <- ggplot(km_df, aes(x = time, y = surv, color = group)) +
   geom_step(linewidth = 1) +
   geom_vline(xintercept = 5, linetype = "dashed", color = "gray60") +
   geom_text(data = lab_df,
-            aes(x = 5.15, y = surv + 0.025, label = paste0(round(100 * surv, 1), "%"),
+            aes(x = 5.15, y = surv + 0.025,
+                label = paste0(round(100 * surv, 1), "%"),
                 color = group),
             hjust = 0, show.legend = FALSE, inherit.aes = FALSE) +
-  annotate("text", x = 0.2, y = 0.45, hjust = 0, label = "Log-rank p < 0.001") +
+  annotate("text", x = 0.2, y = 0.45, hjust = 0,
+           label = "Groups differ significantly\n(log-rank p < 0.001)") +
   scale_color_manual(values = cols, breaks = lvls, labels = leg) +
-  coord_cartesian(xlim = c(0, 13), ylim = c(0.4, 1)) +
-  labs(x = "Years since diagnosis", y = "Survival probability",
-       color = "Day 29 MRD",
-       title = "Higher leftover leukemia at Day 29 means lower survival") +
-  theme_minimal()
+  coord_cartesian(xlim = c(0, 10), ylim = c(0.4, 1)) +
+  labs(x = "Years since diagnosis",
+       y = "Share of children still alive",
+       color = "Leukemia cells left after\n1 month of treatment (MRD)",
+       title = "Children with more leukemia left after one month had lower survival",
+       subtitle = "Each line is a group of children. A higher line means more of them are still alive.",
+       caption = "Dashed line marks 5 years; percentages show survival at 5 years. Y-axis begins at 40%.") +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(nrow = 2, title.position = "top"))
 
 km_plot
 ggsave(here("survival", "km_mrd_levels.png"), km_plot,
-       width = 8, height = 5, dpi = 200)
-
+       width = 8, height = 6, dpi = 200)
