@@ -1,0 +1,34 @@
+label,set,level,variable,Living,Deceased
+Age at diagnosis (years),Baseline,median [IQR],age,"7.0 [4.0, 13.0]","12.0 [6.0, 15.0]"
+Age at diagnosis (years),Baseline,n missing,age,0 (0.0%),0 (0.0%)
+Sex,Baseline,Female,sex,532 (41.3%),107 (42.1%)
+Sex,Baseline,Male,sex,755 (58.7%),147 (57.9%)
+Race,Baseline,Asian,race,60 (4.7%),7 (2.8%)
+Race,Baseline,Black or African American,race,87 (6.8%),22 (8.7%)
+Race,Baseline,Other,race,8 (0.6%),3 (1.2%)
+Race,Baseline,Unknown,race,167 (13.0%),33 (13.0%)
+Race,Baseline,White,race,965 (75.0%),189 (74.4%)
+Ethnicity,Baseline,Hispanic or Latino,ethnicity,294 (22.8%),76 (29.9%)
+Ethnicity,Baseline,Not Hispanic or Latino,ethnicity,933 (72.5%),161 (63.4%)
+Ethnicity,Baseline,Unknown,ethnicity,60 (4.7%),17 (6.7%)
+White blood cell count at diagnosis,Baseline,median [IQR],wbc,"32.5 [9.1, 91.5]","40.2 [9.9, 143.0]"
+White blood cell count at diagnosis,Baseline,n missing,wbc,0 (0.0%),0 (0.0%)
+Leukemia cell type (B vs T),Baseline,(missing),cell_origin,0 (0.0%),1 (0.4%)
+Leukemia cell type (B vs T),Baseline,B,cell_origin,1037 (80.6%),239 (94.1%)
+Leukemia cell type (B vs T),Baseline,T,cell_origin,250 (19.4%),14 (5.5%)
+CNS involvement at diagnosis,Baseline,(missing),cns_status,1 (0.1%),1 (0.4%)
+CNS involvement at diagnosis,Baseline,CNS 1,cns_status,1063 (82.6%),188 (74.0%)
+CNS involvement at diagnosis,Baseline,CNS 2,cns_status,185 (14.4%),57 (22.4%)
+CNS involvement at diagnosis,Baseline,CNS 3,cns_status,38 (3.0%),8 (3.1%)
+BCR-ABL1 status,Baseline,(missing),bcr_abl1,1 (0.1%),3 (1.2%)
+BCR-ABL1 status,Baseline,Negative,bcr_abl1,1257 (97.7%),232 (91.3%)
+BCR-ABL1 status,Baseline,Positive,bcr_abl1,29 (2.3%),19 (7.5%)
+"Bone marrow blasts, day 8 (%)",Early response,median [IQR],blasts_day8,"7.0 [1.0, 30.0]","17.5 [3.0, 58.0]"
+"Bone marrow blasts, day 8 (%)",Early response,n missing,blasts_day8,20 (1.6%),10 (3.9%)
+"Bone marrow blasts, day 8 (%)",Early response,n (%) with value > 0,blasts_day8,1059 (83.6%),219 (89.8%)
+"Bone marrow blasts, day 29 (%)",Early response,median [IQR],blasts_day29,"0.0 [0.0, 1.0]","0.0 [0.0, 2.0]"
+"Bone marrow blasts, day 29 (%)",Early response,n missing,blasts_day29,10 (0.8%),4 (1.6%)
+"Bone marrow blasts, day 29 (%)",Early response,n (%) with value > 0,blasts_day29,538 (42.1%),118 (47.2%)
+"MRD, day 29 (%)",Early response,median [IQR],mrd_day29,"0.0 [0.0, 0.0]","0.0 [0.0, 0.5]"
+"MRD, day 29 (%)",Early response,n missing,mrd_day29,3 (0.2%),8 (3.1%)
+"MRD, day 29 (%)",Early response,n (%) with value > 0,mrd_day29,471 (36.7%),158 (64.2%)

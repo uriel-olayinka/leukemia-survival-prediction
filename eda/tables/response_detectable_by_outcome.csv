@@ -1,0 +1,7 @@
+outcome,variable,n,n_pos,pct_pos,p_fisher
+Living,blasts_day8,1267,1059,83.6,0.0152
+Deceased,blasts_day8,244,219,89.8,0.0152
+Living,blasts_day29,1277,538,42.1,0.143
+Deceased,blasts_day29,250,118,47.2,0.143
+Living,mrd_day29,1284,471,36.7,1.62e-15
+Deceased,mrd_day29,246,158,64.2,1.62e-15
