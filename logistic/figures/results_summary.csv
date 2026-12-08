@@ -1,0 +1,7 @@
+Model,Information Used,AUC,Sensitivity,Specificity,Balanced Accuracy
+Logistic Regression,At Diagnosis,0.697,0.595,0.678,0.637
+Logistic Regression,Early Treatment Response,0.605,0.367,0.748,0.558
+Logistic Regression,Both,0.708,0.595,0.702,0.649
+Lasso,At Diagnosis,0.696,0.603,0.666,0.635
+Lasso,Early Treatment Response,0.605,0.371,0.751,0.561
+Lasso,Both,0.708,0.608,0.688,0.648
