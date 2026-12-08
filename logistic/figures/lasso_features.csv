@@ -1,0 +1,17 @@
+Feature,Best Model,Simpler Model
+Age,0.398,0.175
+Female,Dropped,Dropped
+Race Unknown,-0.189,Dropped
+Black or African American,0.447,Dropped
+Asian,-0.34,Dropped
+Other Race,0.519,Dropped
+Hispanic or Latino,0.425,Dropped
+Ethnicity Unknown,0.744,Dropped
+White Blood Cell Count,0.252,0.019
+T-Cell Leukemia,-1.568,-0.364
+Some Spread to Brain or Spine,0.399,Dropped
+Major Spread to Brain or Spine,0.022,Dropped
+BCR-ABL1 Gene Change,0.388,Dropped
+Leukemia Cells at Day 8,0.231,0.113
+Leukemia Cells at Day 29,0.119,0.059
+Residual Disease at Day 29,Dropped,Dropped

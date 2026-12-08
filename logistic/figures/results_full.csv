@@ -1,0 +1,13 @@
+Children,Model,Information Used,AUC,Sensitivity,Specificity,Balanced Accuracy,Precision,F1
+All Children,Logistic Regression,At Diagnosis,0.701,0.622,0.652,0.637,0.261,0.367
+All Children,Logistic Regression,Early Treatment Response,0.599,0.39,0.736,0.563,0.226,0.286
+All Children,Logistic Regression,Both,0.711,0.626,0.683,0.654,0.28,0.387
+All Children,Lasso,At Diagnosis,0.702,0.63,0.641,0.635,0.257,0.365
+All Children,Lasso,Early Treatment Response,0.6,0.39,0.732,0.561,0.223,0.284
+All Children,Lasso,Both,0.713,0.622,0.672,0.647,0.272,0.379
+Complete Records Only,Logistic Regression,At Diagnosis,0.697,0.595,0.678,0.637,0.259,0.361
+Complete Records Only,Logistic Regression,Early Treatment Response,0.605,0.367,0.748,0.558,0.216,0.272
+Complete Records Only,Logistic Regression,Both,0.708,0.595,0.702,0.649,0.274,0.375
+Complete Records Only,Lasso,At Diagnosis,0.696,0.603,0.666,0.635,0.255,0.358
+Complete Records Only,Lasso,Early Treatment Response,0.605,0.371,0.751,0.561,0.22,0.276
+Complete Records Only,Lasso,Both,0.708,0.608,0.688,0.648,0.27,0.374

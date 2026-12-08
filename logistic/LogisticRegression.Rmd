@@ -1,0 +1,351 @@
+---
+title: "Logistic Regression - DS 5110 Project"
+author: "Priamos Koumas"
+date: "2026-12-05"
+output: pdf_document
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(readr)
+library(modelr)
+library(here)
+library(glmnet)
+library(plotROC)
+
+source(here("scripts", "feature_sets.R"))
+source(here("scripts", "save_predictions.R"))
+
+clean_df <- readRDS(here("data", "clean", "patients_clean.rds"))
+folds_df <- read_csv(here("data", "clean", "cv_folds.csv"))
+
+model_df <- clean_df |>
+  left_join(folds_df, by = "patient_id")
+
+cc_df <- model_df |>
+  filter(complete_case)
+
+imputed_df <- readRDS(here("data", "clean", "patients_imputed.rds"))
+```
+
+```{r, message=FALSE, warning=FALSE}
+fold_part <- function(k, data_version) {
+  if (data_version == "complete_case") {
+    df <- cc_df
+  } else {
+    df <- filter(imputed_df, heldout_fold == k, imputation == 1)
+  }
+  list(train = filter(df, fold != k),
+       test = filter(df, fold == k))
+}
+
+predict_logistic <- function(k, formula, data_version) {
+  part <- fold_part(k, data_version)
+  fit <- glm(formula, data = part$train, family = binomial(link = "logit"))
+  part$test |>
+    add_predictions(fit, var = "score", type = "response") |>
+    select(patient_id, fold, score)
+}
+
+do_logistic_cv <- function(formula, data_version) {
+  map(1:5, ~ predict_logistic(.x, formula, data_version)) |>
+    bind_rows()
+}
+
+cv_logistic1 <- do_logistic_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                                 cell_origin + cns_status + bcr_abl1,
+                               "complete_case")
+cv_logistic2 <- do_logistic_cv(outcome ~ blasts_day8 + blasts_day29 + mrd_day29,
+                               "complete_case")
+cv_logistic3 <- do_logistic_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                                 cell_origin + cns_status + bcr_abl1 +
+                                 blasts_day8 + blasts_day29 + mrd_day29,
+                               "complete_case")
+
+cv_logistic_imp1 <- do_logistic_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                                     cell_origin + cns_status + bcr_abl1,
+                                   "imputed")
+cv_logistic_imp2 <- do_logistic_cv(outcome ~ blasts_day8 + blasts_day29 +
+                                     mrd_day29,
+                                   "imputed")
+cv_logistic_imp3 <- do_logistic_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                                     cell_origin + cns_status + bcr_abl1 +
+                                     blasts_day8 + blasts_day29 + mrd_day29,
+                                   "imputed")
+
+save_predictions(cv_logistic1, model = "logistic",
+                 feature_set = "baseline", data_version = "complete_case")
+save_predictions(cv_logistic2, model = "logistic",
+                 feature_set = "response", data_version = "complete_case")
+save_predictions(cv_logistic3, model = "logistic",
+                 feature_set = "combined", data_version = "complete_case")
+
+save_predictions(cv_logistic_imp1, model = "logistic",
+                 feature_set = "baseline", data_version = "imputed")
+save_predictions(cv_logistic_imp2, model = "logistic",
+                 feature_set = "response", data_version = "imputed")
+save_predictions(cv_logistic_imp3, model = "logistic",
+                 feature_set = "combined", data_version = "imputed")
+```
+
+```{r, message=FALSE, warning=FALSE}
+predict_lasso <- function(k, formula, data_version) {
+  part <- fold_part(k, data_version)
+
+  train_x <- as.matrix(model_matrix(part$train, formula))[, -1]
+  test_x <- as.matrix(model_matrix(part$test, formula))[, -1]
+  train_y <- ifelse(part$train$outcome == "Deceased", 1, 0)
+
+  set.seed(5110 + k)
+  cvfit <- cv.glmnet(train_x, train_y, family = "binomial")
+
+  part$test |>
+    mutate(score = as.numeric(predict(cvfit, newx = test_x, s = "lambda.min",
+                                      type = "response"))) |>
+    select(patient_id, fold, score)
+}
+
+do_lasso_cv <- function(formula, data_version) {
+  map(1:5, ~ predict_lasso(.x, formula, data_version)) |>
+    bind_rows()
+}
+
+cv_lasso1 <- do_lasso_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                           cell_origin + cns_status + bcr_abl1,
+                         "complete_case")
+cv_lasso2 <- do_lasso_cv(outcome ~ blasts_day8 + blasts_day29 + mrd_day29,
+                         "complete_case")
+cv_lasso3 <- do_lasso_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                           cell_origin + cns_status + bcr_abl1 +
+                           blasts_day8 + blasts_day29 + mrd_day29,
+                         "complete_case")
+
+cv_lasso_imp1 <- do_lasso_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                               cell_origin + cns_status + bcr_abl1,
+                             "imputed")
+cv_lasso_imp2 <- do_lasso_cv(outcome ~ blasts_day8 + blasts_day29 + mrd_day29,
+                             "imputed")
+cv_lasso_imp3 <- do_lasso_cv(outcome ~ age + sex + race + ethnicity + wbc +
+                               cell_origin + cns_status + bcr_abl1 +
+                               blasts_day8 + blasts_day29 + mrd_day29,
+                             "imputed")
+
+save_predictions(cv_lasso1, model = "lasso",
+                 feature_set = "baseline", data_version = "complete_case")
+save_predictions(cv_lasso2, model = "lasso",
+                 feature_set = "response", data_version = "complete_case")
+save_predictions(cv_lasso3, model = "lasso",
+                 feature_set = "combined", data_version = "complete_case")
+
+save_predictions(cv_lasso_imp1, model = "lasso",
+                 feature_set = "baseline", data_version = "imputed")
+save_predictions(cv_lasso_imp2, model = "lasso",
+                 feature_set = "response", data_version = "imputed")
+save_predictions(cv_lasso_imp3, model = "lasso",
+                 feature_set = "combined", data_version = "imputed")
+```
+
+```{r, message=FALSE, warning=FALSE}
+results_df <- list.files(here("results", "predictions"),
+                         pattern = "^(logistic|lasso)_", full.names = TRUE) |>
+  map(~ read_csv(.x)) |>
+  bind_rows() |>
+  left_join(select(clean_df, patient_id, deceased), by = "patient_id")
+
+auc <- function(score, deceased) {
+  g <- ggplot(tibble(score, deceased), aes(m = score, d = deceased)) +
+    geom_roc()
+  calc_auc(g)$AUC
+}
+
+cutoff <- mean(clean_df$deceased)
+
+metrics_df <- results_df |>
+  mutate(pred = ifelse(score > cutoff, 1, 0)) |>
+  group_by(model, feature_set, data_version) |>
+  summarize(AUC = auc(score, deceased),
+            sensitivity = sum(pred == 1 & deceased == 1) / sum(deceased == 1),
+            specificity = sum(pred == 0 & deceased == 0) / sum(deceased == 0),
+            precision = sum(pred == 1 & deceased == 1) / sum(pred == 1)) |>
+  ungroup() |>
+  mutate(balanced_accuracy = ((sensitivity + specificity) / 2),
+         F1 = (2 * (precision * sensitivity) / (precision + sensitivity)))
+
+summary_df <- metrics_df |>
+  filter(data_version == "complete_case") |>
+  mutate(model = factor(model, levels = c("logistic", "lasso")),
+         feature_set = factor(feature_set,
+                              levels = c("baseline", "response", "combined"))) |>
+  arrange(model, feature_set) |>
+  mutate(Model = recode(model, logistic = "Logistic Regression",
+                        lasso = "Lasso"),
+         `Information Used` = recode(feature_set,
+                                     baseline = "At Diagnosis",
+                                     response = "Early Treatment Response",
+                                     combined = "Both"),
+         AUC = round(AUC, 3),
+         Sensitivity = round(sensitivity, 3),
+         Specificity = round(specificity, 3),
+         `Balanced Accuracy` = round(balanced_accuracy, 3)) |>
+  select(Model, `Information Used`, AUC, Sensitivity, Specificity,
+         `Balanced Accuracy`)
+
+summary_df
+
+full_df <- metrics_df |>
+  mutate(model = factor(model, levels = c("logistic", "lasso")),
+         feature_set = factor(feature_set,
+                              levels = c("baseline", "response", "combined")),
+         data_version = factor(data_version,
+                               levels = c("imputed", "complete_case"))) |>
+  arrange(data_version, model, feature_set) |>
+  mutate(Model = recode(model, logistic = "Logistic Regression",
+                        lasso = "Lasso"),
+         `Information Used` = recode(feature_set,
+                                     baseline = "At Diagnosis",
+                                     response = "Early Treatment Response",
+                                     combined = "Both"),
+         Children = recode(data_version,
+                           imputed = "All Children",
+                           complete_case = "Complete Records Only"),
+         AUC = round(AUC, 3),
+         Sensitivity = round(sensitivity, 3),
+         Specificity = round(specificity, 3),
+         `Balanced Accuracy` = round(balanced_accuracy, 3),
+         Precision = round(precision, 3),
+         F1 = round(F1, 3)) |>
+  select(Children, Model, `Information Used`, AUC, Sensitivity, Specificity,
+         `Balanced Accuracy`, Precision, F1)
+
+full_df
+
+dir.create(here("logistic", "figures"), showWarnings = FALSE)
+write_csv(summary_df, here("logistic", "figures", "results_summary.csv"))
+write_csv(full_df, here("logistic", "figures", "results_full.csv"))
+```
+
+```{r, message=FALSE, warning=FALSE}
+roc_df <- results_df |>
+  filter(data_version == "complete_case") |>
+  mutate(feature_set = factor(feature_set,
+                              levels = c("baseline", "response", "combined")))
+
+auc_df <- metrics_df |>
+  filter(data_version == "complete_case") |>
+  mutate(feature_set = factor(feature_set,
+                              levels = c("baseline", "response", "combined"))) |>
+  arrange(feature_set) |>
+  mutate(label = recode(feature_set,
+                        baseline = "At Diagnosis",
+                        response = "Early Treatment Response",
+                        combined = "Both"))
+
+logistic_auc <- auc_df |>
+  filter(model == "logistic")
+
+lasso_auc <- auc_df |>
+  filter(model == "lasso")
+
+roc_logistic_graph <- roc_df |>
+  filter(model == "logistic") |>
+  ggplot(mapping = aes(m = score, d = deceased, color = feature_set)) +
+  geom_roc(n.cuts = 0) +
+  geom_abline(intercept = 0, slope = 1, color = "darkgray", linetype = "dashed") +
+  annotate("text", x = 0.75, y = 0.25,
+           label = paste(logistic_auc$label, "AUC =",
+                         format(round(logistic_auc$AUC, 3), nsmall = 3),
+                         collapse = "\n")) +
+  scale_color_manual(labels = c("baseline" = "At Diagnosis",
+                                "response" = "Early Treatment Response",
+                                "combined" = "Both"),
+                     values = c("baseline" = "blue", "response" = "red",
+                                "combined" = "darkgreen")) +
+  style_roc(major.breaks = c(0, 0.25, 0.5, 0.75, 1), minor.breaks = NULL,
+            xlab = "1 - Specificity",
+            ylab = "Sensitivity") +
+  labs(title = "Logistic Regression ROC Curves",
+       color = "Information Used") +
+  theme(legend.position = "bottom")
+
+roc_logistic_graph
+
+roc_lasso_graph <- roc_df |>
+  filter(model == "lasso") |>
+  ggplot(mapping = aes(m = score, d = deceased, color = feature_set)) +
+  geom_roc(n.cuts = 0) +
+  geom_abline(intercept = 0, slope = 1, color = "darkgray", linetype = "dashed") +
+  annotate("text", x = 0.75, y = 0.25,
+           label = paste(lasso_auc$label, "AUC =",
+                         format(round(lasso_auc$AUC, 3), nsmall = 3),
+                         collapse = "\n")) +
+  scale_color_manual(labels = c("baseline" = "At Diagnosis",
+                                "response" = "Early Treatment Response",
+                                "combined" = "Both"),
+                     values = c("baseline" = "blue", "response" = "red",
+                                "combined" = "darkgreen")) +
+  style_roc(major.breaks = c(0, 0.25, 0.5, 0.75, 1), minor.breaks = NULL,
+            xlab = "1 - Specificity",
+            ylab = "Sensitivity") +
+  labs(title = "Lasso ROC Curves",
+       color = "Information Used") +
+  theme(legend.position = "bottom")
+
+roc_lasso_graph
+
+ggsave(here("logistic", "figures", "roc_logistic.png"), roc_logistic_graph,
+       width = 7, height = 6, dpi = 300)
+ggsave(here("logistic", "figures", "roc_lasso.png"), roc_lasso_graph,
+       width = 7, height = 6, dpi = 300)
+```
+
+```{r, message=FALSE, warning=FALSE}
+scaled_df <- cc_df |>
+  mutate(age = ((age - mean(age)) / sd(age)),
+         wbc = ((wbc - mean(wbc)) / sd(wbc)),
+         blasts_day8 = ((blasts_day8 - mean(blasts_day8)) / sd(blasts_day8)),
+         blasts_day29 = ((blasts_day29 - mean(blasts_day29)) / sd(blasts_day29)),
+         mrd_day29 = ((mrd_day29 - mean(mrd_day29)) / sd(mrd_day29)))
+
+lasso_x <- as.matrix(model_matrix(scaled_df, outcome ~ age + sex + race +
+                                    ethnicity + wbc + cell_origin + cns_status +
+                                    bcr_abl1 + blasts_day8 + blasts_day29 +
+                                    mrd_day29))[, -1]
+lasso_y <- ifelse(scaled_df$outcome == "Deceased", 1, 0)
+
+set.seed(5110)
+cvfit <- cv.glmnet(lasso_x, lasso_y, family = "binomial")
+
+c1 <- coef(cvfit, s = "lambda.min")
+c2 <- coef(cvfit, s = "lambda.1se")
+
+lasso_df <- tibble(term = rownames(c1),
+                   best = round(as.numeric(c1), 3),
+                   simpler = round(as.numeric(c2), 3)) |>
+  filter(term != "(Intercept)") |>
+  mutate(Feature = recode(term,
+                          "age" = "Age",
+                          "sexFemale" = "Female",
+                          "raceUnknown" = "Race Unknown",
+                          "raceBlack or African American" = "Black or African American",
+                          "raceAsian" = "Asian",
+                          "raceOther" = "Other Race",
+                          "ethnicityHispanic or Latino" = "Hispanic or Latino",
+                          "ethnicityUnknown" = "Ethnicity Unknown",
+                          "wbc" = "White Blood Cell Count",
+                          "cell_originT" = "T-Cell Leukemia",
+                          "cns_statusCNS 2" = "Some Spread to Brain or Spine",
+                          "cns_statusCNS 3" = "Major Spread to Brain or Spine",
+                          "bcr_abl1Positive" = "BCR-ABL1 Gene Change",
+                          "blasts_day8" = "Leukemia Cells at Day 8",
+                          "blasts_day29" = "Leukemia Cells at Day 29",
+                          "mrd_day29" = "Residual Disease at Day 29"),
+         `Best Model` = ifelse(best == 0, "Dropped", as.character(best)),
+         `Simpler Model` = ifelse(simpler == 0, "Dropped", as.character(simpler))) |>
+  select(Feature, `Best Model`, `Simpler Model`)
+
+lasso_df
+
+write_csv(lasso_df, here("logistic", "figures", "lasso_features.csv"))
+```
