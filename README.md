@@ -4,9 +4,9 @@ DS 5110, Fall 2026, Northeastern University
 
 Authors: Jonathan Buwembo, Priamos Koumas, Shang-Yun Hsieh, Uriel Olayinka, Vivian Onyejiaka
 
-## Abstract (draft, results to be added)
+## Abstract 
 
-Acute lymphoblastic leukemia (ALL) is the most common cancer in children. This project asks which is more useful for predicting whether a child will survive: their background and clinical presentation at diagnosis, or how their leukemia responds to the first month of treatment. We use clinical data from the TARGET ALL Phase II study (accessed through cBioPortal), covering 1,541 children with a recorded outcome, of whom 254 (16.5%) died. We build models from three sets of information (baseline characteristics, early treatment response, and both combined) using logistic regression with and without Lasso, random forests, and time-to-event models. All models are tested on children they have not seen, using the same fixed 5-fold cross-validation. Because most children survived, we report precision, recall, and F1 rather than accuracy alone.
+Acute lymphoblastic leukemia (ALL) is the most common childhood cancer, and we wanted to better understand which type of information best predicts a child’s death. The goal was to compare three main sets of information: what was known at diagnosis, early treatment response (first month of treatment), and both combined. The data comes from about 1,500 children in the National Cancer Institute’s TARGET study. A variety of statistical approaches were used to create models to predict death, such as logistic regression, random forest, and survival modeling. Each model was only tested on children it had not seen during training. Ultimately, information known at diagnosis predicted death better than early treatment response, and combining the two led to slightly improved predictions. This suggests that much of a child’s risk can be estimated at diagnosis, although no model was accurate enough to be used on its own.
 
 ## Repository layout
 
